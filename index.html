@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIFRADOR SECRETO</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #00ff88;
+    --green-dim: #00cc6a;
+    --green-dark: #003322;
+    --green-glow: rgba(0,255,136,0.15);
+    --bg: #050f0a;
+    --panel: #080e0b;
+    --border: #00ff8840;
+    --red: #ff4444;
+    --amber: #ffcc00;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,136,0.03) 2px,
+      rgba(0,255,136,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeIn 0.8s ease;
+  }
+
+  .title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    text-shadow: 0 0 20px var(--green), 0 0 40px var(--green-dim);
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 0.75rem;
+    color: var(--green-dim);
+    letter-spacing: 0.3em;
+    margin-top: 0.5rem;
+    opacity: 0.7;
+  }
+
+  .blink { animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    animation: fadeIn 0.8s ease;
+    position: relative;
+  }
+
+  .panel-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--green-dim);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .panel-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .mode-toggle {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 0.75rem;
+    background: transparent;
+    border: none;
+    color: var(--green-dim);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    background: var(--green-glow);
+    color: var(--green);
+    text-shadow: 0 0 10px var(--green);
+  }
+
+  .mode-btn:first-child { border-right: 1px solid var(--border); }
+
+  textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    resize: none;
+    line-height: 1.6;
+    caret-color: var(--green);
+  }
+
+  textarea::placeholder { color: #00ff8825; }
+
+  .output-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    min-height: 5rem;
+    word-break: break-all;
+    letter-spacing: 0.05em;
+    color: var(--amber);
+    text-shadow: 0 0 8px rgba(255,204,0,0.4);
+  }
+
+  .output-text.empty { color: #00ff8820; }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--green-dim);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-glow);
+    text-shadow: 0 0 8px var(--green);
+  }
+
+  .btn.primary {
+    border-color: var(--green-dim);
+    color: var(--green);
+    background: var(--green-glow);
+  }
+
+  .btn.primary:hover {
+    background: rgba(0,255,136,0.25);
+    box-shadow: 0 0 16px var(--green-glow);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green-dark);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    padding: 0.6rem 1.5rem;
+    border-radius: 3px;
+    transition: transform 0.3s cubic-bezier(.17,.67,.35,1.2);
+    z-index: 200;
+    text-shadow: 0 0 8px var(--green);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .key-table {
+    display: none;
+    overflow-x: auto;
+    margin-top: 1rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .key-table.open { display: block; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.7rem;
+  }
+
+  td {
+    border: 1px solid #00ff8815;
+    padding: 4px 6px;
+    text-align: center;
+    color: var(--green-dim);
+  }
+
+  td:first-child { color: var(--green); }
+
+  .share-section {
+    margin-top: 1rem;
+  }
+
+  .share-link {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--amber);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    width: 100%;
+    border-radius: 3px;
+    outline: none;
+    cursor: text;
+    word-break: break-all;
+    display: none;
+    margin-top: 0.75rem;
+  }
+
+  .share-link.visible { display: block; }
+
+  .separator { color: #00ff8830; margin: 0 4px; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="title">CIFRADOR SECRETO<span class="blink">_</span></div>
+    <div class="subtitle">SISTEMA DE SUSTITUCIÓN ALFABÉTICA v1.0</div>
+  </header>
+
+  <div class="panel">
+    <div class="panel-label">MODO DE OPERACIÓN</div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-cifrar" onclick="setMode('cifrar')">🔐 CIFRAR</button>
+      <button class="mode-btn" id="btn-descifrar" onclick="setMode('descifrar')">🔓 DESCIFRAR</button>
+    </div>
+
+    <div class="panel-label" id="label-input">MENSAJE ORIGINAL</div>
+    <textarea id="input" rows="5" placeholder="Escribe aquí tu mensaje..." oninput="procesar()"></textarea>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label" id="label-output">MENSAJE CIFRADO</div>
+    <div class="output-text empty" id="output">[ ESPERANDO ENTRADA... ]</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" onclick="copiar()">⬛ COPIAR RESULTADO</button>
+    <button class="btn" onclick="limpiar()">✕ LIMPIAR</button>
+    <button class="btn" onclick="compartir()">⬆ COMPARTIR LINK</button>
+    <button class="btn" onclick="toggleTabla()">⊞ VER CLAVE</button>
+  </div>
+
+  <div class="share-section">
+    <input type="text" class="share-link" id="share-link" readonly onclick="this.select()">
+  </div>
+
+  <div class="panel key-table" id="key-table">
+    <div class="panel-label">TABLA DE SUSTITUCIÓN</div>
+    <table id="tabla"></table>
+  </div>
+</div>
+
+<div class="toast" id="toast">COPIADO AL PORTAPAPELES</div>
+
+<script>
+const cifrado = {
+  A:"R",B:"I",C:"C",D:"A",E:"P",F:"D",G:"O",H:"V",I:"S",J:"N",
+  K:"T",L:"Z",M:"Ñ",N:"K",O:"B",P:"W",Q:"H",R:"V",S:"X",T:"L",
+  U:"Y",V:"E",W:"Q",X:"J",Y:"G",Z:"F"
+};
+const descifrado = Object.fromEntries(Object.entries(cifrado).map(([k,v])=>[v,k]));
+
+let modo = 'cifrar';
+
+function setMode(m) {
+  modo = m;
+  document.getElementById('btn-cifrar').classList.toggle('active', m==='cifrar');
+  document.getElementById('btn-descifrar').classList.toggle('active', m==='descifrar');
+  document.getElementById('label-input').textContent = m==='cifrar' ? 'MENSAJE ORIGINAL' : 'MENSAJE CIFRADO';
+  document.getElementById('label-output').textContent = m==='cifrar' ? 'MENSAJE CIFRADO' : 'MENSAJE DESCIFRADO';
+  document.getElementById('input').placeholder = m==='cifrar' ? 'Escribe aquí tu mensaje...' : 'Pega el mensaje cifrado...';
+  procesar();
+}
+
+function procesar() {
+  const txt = document.getElementById('input').value.toUpperCase();
+  const mapa = modo === 'cifrar' ? cifrado : descifrado;
+  let res = '';
+  for (const ch of txt) res += mapa[ch] || ch;
+  const out = document.getElementById('output');
+  if (res) {
+    out.textContent = res;
+    out.classList.remove('empty');
+  } else {
+    out.textContent = '[ ESPERANDO ENTRADA... ]';
+    out.classList.add('empty');
+  }
+  document.getElementById('share-link').classList.remove('visible');
+}
+
+function copiar() {
+  const txt = document.getElementById('output').textContent;
+  if (txt === '[ ESPERANDO ENTRADA... ]') return;
+  navigator.clipboard.writeText(txt).then(() => showToast('COPIADO AL PORTAPAPELES'));
+}
+
+function limpiar() {
+  document.getElementById('input').value = '';
+  procesar();
+  document.getElementById('share-link').classList.remove('visible');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function compartir() {
+  const txt = document.getElementById('input').value;
+  const out = document.getElementById('output').textContent;
+  if (!txt || out === '[ ESPERANDO ENTRADA... ]') return;
+  const params = new URLSearchParams({ m: modo, t: txt });
+  const url = window.location.href.split('?')[0] + '?' + params.toString();
+  const el = document.getElementById('share-link');
+  el.value = url;
+  el.classList.add('visible');
+  el.select();
+  navigator.clipboard.writeText(url).then(() => showToast('LINK COPIADO — ENVÍASELO A TUS AMIGOS'));
+}
+
+function toggleTabla() {
+  const el = document.getElementById('key-table');
+  el.classList.toggle('open');
+  if (el.classList.contains('open') && !document.getElementById('tabla').innerHTML) {
+    const t = document.getElementById('tabla');
+    const entries = Object.entries(cifrado);
+    let html = '<tr><td style="color:var(--green-dim);border:none;padding-bottom:6px;">ORIGINAL</td>';
+    entries.forEach(([k]) => html += `<td>${k}</td>`);
+    html += '</tr><tr><td style="color:var(--green-dim);border:none;">CIFRADO</td>';
+    entries.forEach(([,v]) => html += `<td style="color:var(--amber)">${v}</td>`);
+    html += '</tr>';
+    t.innerHTML = html;
+  }
+}
+
+// Cargar desde URL si viene compartido
+const params = new URLSearchParams(location.search);
+if (params.get('t')) {
+  const m = params.get('m') || 'cifrar';
+  setMode(m);
+  document.getElementById('input').value = params.get('t');
+  procesar();
+}
+</script>
+</body>
+</html>
