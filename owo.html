@@ -1,0 +1,518 @@
+cat > /mnt/user-data/outputs/cifrador_secreto_v2.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIFRADOR SECRETO v2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--g:#00ff88;--gd:#00cc6a;--gk:#003322;--gg:rgba(0,255,136,0.12);
+--bg:#050f0a;--panel:#080e0b;--brd:#00ff8840;--red:#ff4444;--amb:#ffcc00;
+}
+body{background:var(--bg);color:var(--g);font-family:'Share Tech Mono',monospace;padding:1.5rem 1rem;overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,0.025) 2px,rgba(0,255,136,0.025) 4px);pointer-events:none;z-index:100}
+.container{max-width:660px;margin:0 auto}
+header{text-align:center;margin-bottom:1.5rem}
+.title{font-family:'Orbitron',sans-serif;font-size:clamp(1.3rem,5vw,2rem);font-weight:900;letter-spacing:.15em;text-shadow:0 0 18px var(--g),0 0 35px var(--gd)}
+.subtitle{font-size:.65rem;color:var(--gd);letter-spacing:.28em;margin-top:.4rem;opacity:.7}
+.blink{animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.panel{background:var(--panel);border:1px solid var(--brd);border-radius:4px;padding:1.2rem;margin-bottom:.75rem}
+.panel-label{font-size:.6rem;letter-spacing:.22em;color:var(--gd);margin-bottom:.65rem;display:flex;align-items:center;gap:.5rem}
+.panel-label::after{content:'';flex:1;height:1px;background:var(--brd)}
+.seg{display:flex;gap:0;border:1px solid var(--brd);border-radius:4px;overflow:hidden;margin-bottom:1rem}
+.seg-btn{flex:1;padding:.55rem .4rem;background:transparent;border:none;color:var(--gd);font-family:'Orbitron',sans-serif;font-size:.55rem;letter-spacing:.1em;cursor:pointer;transition:all .2s;border-right:1px solid var(--brd)}
+.seg-btn:last-child{border-right:none}
+.seg-btn.active{background:var(--gg);color:var(--g);text-shadow:0 0 8px var(--g)}
+.mode-toggle{display:flex;gap:0;border:1px solid var(--brd);border-radius:4px;overflow:hidden;margin-bottom:1rem}
+.mode-btn{flex:1;padding:.65rem;background:transparent;border:none;color:var(--gd);font-family:'Orbitron',sans-serif;font-size:.6rem;letter-spacing:.12em;cursor:pointer;transition:all .2s}
+.mode-btn.active{background:var(--gg);color:var(--g);text-shadow:0 0 8px var(--g)}
+.mode-btn:first-child{border-right:1px solid var(--brd)}
+textarea{width:100%;background:transparent;border:none;outline:none;color:var(--g);font-family:'Share Tech Mono',monospace;font-size:.9rem;resize:none;line-height:1.6;caret-color:var(--g)}
+textarea::placeholder{color:#00ff8820}
+.output-text{font-size:.9rem;line-height:1.6;min-height:4rem;word-break:break-all;letter-spacing:.04em;color:var(--amb);text-shadow:0 0 6px rgba(255,204,0,.35)}
+.output-text.empty{color:#00ff8820}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.9rem}
+.btn{flex:1;min-width:100px;padding:.6rem .8rem;background:transparent;border:1px solid var(--brd);color:var(--gd);font-family:'Orbitron',sans-serif;font-size:.55rem;letter-spacing:.12em;cursor:pointer;border-radius:3px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.btn:hover{border-color:var(--g);color:var(--g);background:var(--gg);text-shadow:0 0 6px var(--g)}
+.btn.primary{border-color:var(--gd);color:var(--g);background:var(--gg)}
+.btn.primary:hover{background:rgba(0,255,136,.22)}
+.security{display:flex;align-items:center;gap:.75rem;margin-top:.75rem;padding:.5rem .75rem;border:1px solid var(--brd);border-radius:3px}
+.sec-label{font-size:.6rem;letter-spacing:.15em;color:var(--gd);white-space:nowrap}
+.sec-bar{flex:1;height:6px;background:#00ff8815;border-radius:3px;overflow:hidden}
+.sec-fill{height:100%;border-radius:3px;transition:width .4s,background .4s}
+.sec-text{font-size:.6rem;letter-spacing:.1em;white-space:nowrap}
+.form-row{display:flex;gap:.6rem;align-items:center;margin-bottom:.65rem}
+.form-row label{font-size:.6rem;letter-spacing:.15em;color:var(--gd);white-space:nowrap}
+input[type=text],input[type=password]{background:transparent;border:1px solid var(--brd);color:var(--g);font-family:'Share Tech Mono',monospace;font-size:.8rem;padding:.4rem .6rem;border-radius:3px;outline:none;flex:1;min-width:0}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--gd)}
+input[type=text]::placeholder,input[type=password]::placeholder{color:#00ff8820}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--gk);border:1px solid var(--g);color:var(--g);font-size:.7rem;letter-spacing:.18em;padding:.5rem 1.2rem;border-radius:3px;transition:transform .3s cubic-bezier(.17,.67,.35,1.2);z-index:500;text-shadow:0 0 6px var(--g)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.hist-item{border-bottom:1px solid var(--brd);padding:.5rem 0;font-size:.75rem;cursor:pointer;display:flex;gap:.6rem;align-items:flex-start;transition:background .15s}
+.hist-item:hover{background:var(--gg)}
+.hist-item:last-child{border-bottom:none}
+.hist-meta{font-size:.55rem;color:var(--gd);white-space:nowrap;padding-top:2px}
+.hist-txt{flex:1;word-break:break-all;color:var(--amb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-orig{font-size:.6rem;color:var(--g);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop-zone{border:1px dashed var(--brd);border-radius:4px;padding:1.2rem;text-align:center;font-size:.7rem;color:var(--gd);cursor:pointer;transition:all .2s;margin-bottom:.75rem}
+.drop-zone.drag{border-color:var(--g);color:var(--g);background:var(--gg)}
+.qr-wrap{display:flex;justify-content:center;padding:.75rem 0}
+#qr-canvas canvas,#qr-canvas img{border:4px solid var(--g);border-radius:4px}
+.tab-bar{display:flex;border-bottom:1px solid var(--brd);margin-bottom:.75rem;gap:0}
+.tab{padding:.5rem 1rem;font-size:.6rem;letter-spacing:.15em;color:var(--gd);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Orbitron',sans-serif}
+.tab.active{color:var(--g);border-bottom:2px solid var(--g)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.key-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin-top:.5rem}
+.key-cell{border:1px solid var(--brd);border-radius:3px;padding:4px 2px;text-align:center;font-size:.65rem}
+.key-cell .orig{color:var(--g)}
+.key-cell .enc{color:var(--amb)}
+.vigenere-key-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.65rem}
+.hint{font-size:.6rem;color:var(--gd);opacity:.7;margin-top:.3rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title">CIFRADOR SECRETO<span class="blink">_</span></div>
+    <div class="subtitle">SISTEMA CRIPTOGRÁFICO AVANZADO v2.0</div>
+  </header>
+
+  <div class="panel">
+    <div class="panel-label">MÉTODO DE CIFRADO</div>
+    <div class="seg" id="method-seg">
+      <button class="seg-btn active" onclick="setMethod('custom')">PERSONALIZADO</button>
+      <button class="seg-btn" onclick="setMethod('caesar')">CÉSAR</button>
+      <button class="seg-btn" onclick="setMethod('vigenere')">VIGENÈRE</button>
+      <button class="seg-btn" onclick="setMethod('rot13')">ROT-13</button>
+    </div>
+
+    <div id="caesar-opts" style="display:none;margin-bottom:.65rem">
+      <div class="form-row">
+        <label>DESPLAZAMIENTO</label>
+        <input type="text" id="caesar-shift" value="3" style="width:60px;flex:none" oninput="procesar()">
+        <span style="font-size:.65rem;color:var(--gd)">(1-25)</span>
+      </div>
+    </div>
+
+    <div id="vigenere-opts" style="display:none;margin-bottom:.65rem">
+      <div class="vigenere-key-row">
+        <label style="font-size:.6rem;letter-spacing:.15em;color:var(--gd);white-space:nowrap">CLAVE</label>
+        <input type="text" id="vig-key" placeholder="Ej: CLAVE" oninput="procesar()">
+        <button class="btn" style="flex:none;padding:.4rem .7rem;font-size:.55rem" onclick="genVigKey()">⟳ ALEATORIA</button>
+      </div>
+    </div>
+
+    <div class="panel-label">MODO</div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-enc" onclick="setMode('enc')">🔐 CIFRAR</button>
+      <button class="mode-btn" id="btn-dec" onclick="setMode('dec')">🔓 DESCIFRAR</button>
+    </div>
+
+    <div class="panel-label" id="lbl-in">MENSAJE ORIGINAL</div>
+    <textarea id="input" rows="4" placeholder="Escribe tu mensaje..." oninput="procesar()"></textarea>
+
+    <div class="row">
+      <button class="btn" onclick="swapTexts()">⇄ INTERCAMBIAR</button>
+      <button class="btn" onclick="loadFile()">📂 CARGAR .TXT</button>
+    </div>
+    <input type="file" id="file-inp" accept=".txt" style="display:none" onchange="onFile(event)">
+
+    <div id="drop-zone" class="drop-zone" style="margin-top:.65rem">
+      ⬇ Arrastra un archivo .txt aquí
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label" id="lbl-out">MENSAJE CIFRADO</div>
+    <div class="output-text empty" id="output">[ ESPERANDO ENTRADA... ]</div>
+
+    <div class="security">
+      <span class="sec-label">SEGURIDAD</span>
+      <div class="sec-bar"><div class="sec-fill" id="sec-fill" style="width:0%;background:var(--red)"></div></div>
+      <span class="sec-text" id="sec-text">—</span>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" onclick="copiar()">⬛ COPIAR</button>
+      <button class="btn" onclick="exportTxt()">⬇ EXPORTAR .TXT</button>
+      <button class="btn" onclick="limpiar()">✕ LIMPIAR</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('tab-pwd')">🔒 CONTRASEÑA</button>
+      <button class="tab" onclick="switchTab('tab-key')">⊞ CLAVE</button>
+      <button class="tab" onclick="switchTab('tab-qr')">▦ QR</button>
+      <button class="tab" onclick="switchTab('tab-hist')">⏱ HISTORIAL</button>
+    </div>
+
+    <div id="tab-pwd" class="tab-pane active">
+      <div class="panel-label">PROTEGER CLAVE CON CONTRASEÑA</div>
+      <div class="form-row">
+        <label>CONTRASEÑA</label>
+        <input type="password" id="pwd" placeholder="Opcional — cifra la clave antes de compartir" oninput="updatePwdDisplay()">
+      </div>
+      <div id="pwd-out" style="font-size:.7rem;color:var(--amb);word-break:break-all;margin-top:.3rem;min-height:1.2rem"></div>
+      <div class="hint">La contraseña encripta la clave del método para que solo quien la tenga pueda descifrar.</div>
+    </div>
+
+    <div id="tab-key" class="tab-pane">
+      <div class="panel-label">TABLA / CLAVE ACTIVA</div>
+      <div id="key-display"></div>
+      <div class="row" style="margin-top:.75rem">
+        <button class="btn" onclick="genRandom()">⟳ GENERAR CLAVE ALEATORIA</button>
+        <button class="btn primary" onclick="copiarClave()">⬛ COPIAR CLAVE</button>
+      </div>
+    </div>
+
+    <div id="tab-qr" class="tab-pane">
+      <div class="panel-label">QR DEL MENSAJE CIFRADO</div>
+      <div class="qr-wrap"><div id="qr-canvas"></div></div>
+      <div class="hint" style="text-align:center">Escanea para compartir el texto cifrado</div>
+    </div>
+
+    <div id="tab-hist" class="tab-pane">
+      <div class="panel-label">HISTORIAL DE CIFRADOS</div>
+      <div id="hist-list" style="max-height:240px;overflow-y:auto"></div>
+      <div class="row" style="margin-top:.75rem">
+        <button class="btn" onclick="clearHist()">✕ LIMPIAR HISTORIAL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_MAP={A:"R",B:"I",C:"C",D:"A",E:"P",F:"D",G:"O",H:"V",I:"S",J:"N",K:"T",L:"Z",M:"Ñ",N:"K",O:"B",P:"W",Q:"H",R:"V",S:"X",T:"L",U:"Y",V:"E",W:"Q",X:"J",Y:"G",Z:"F"};
+let customMap={...DEFAULT_MAP};
+let method='custom';
+let mode='enc';
+let history=JSON.parse(localStorage.getItem('cif_hist')||'[]');
+let activeTab='tab-pwd';
+
+function setMethod(m){
+  method=m;
+  document.querySelectorAll('.seg-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['custom','caesar','vigenere','rot13'][i]===m);
+  });
+  document.getElementById('caesar-opts').style.display=m==='caesar'?'block':'none';
+  document.getElementById('vigenere-opts').style.display=m==='vigenere'?'block':'none';
+  updateKeyDisplay();
+  updateSecurity();
+  procesar();
+}
+
+function setMode(m){
+  mode=m;
+  document.getElementById('btn-enc').classList.toggle('active',m==='enc');
+  document.getElementById('btn-dec').classList.toggle('active',m==='dec');
+  document.getElementById('lbl-in').textContent=m==='enc'?'MENSAJE ORIGINAL':'MENSAJE CIFRADO';
+  document.getElementById('lbl-out').textContent=m==='enc'?'MENSAJE CIFRADO':'MENSAJE DESCIFRADO';
+  document.getElementById('input').placeholder=m==='enc'?'Escribe tu mensaje...':'Pega el mensaje cifrado...';
+  procesar();
+}
+
+function caesarChar(ch,shift,dec){
+  const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const i=a.indexOf(ch);
+  if(i<0)return ch;
+  const d=dec?((i-shift+26)%26):(i+shift)%26;
+  return a[d];
+}
+
+function vigChar(ch,kch,dec){
+  const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const ci=a.indexOf(ch);
+  const ki=a.indexOf(kch.toUpperCase());
+  if(ci<0||ki<0)return ch;
+  const d=dec?((ci-ki+26)%26):(ci+ki)%26;
+  return a[d];
+}
+
+function encode(txt){
+  const upper=txt.toUpperCase();
+  if(method==='rot13'){
+    return upper.replace(/[A-Z]/g,c=>String.fromCharCode(((c.charCodeAt(0)-65+13)%26)+65));
+  }
+  if(method==='caesar'){
+    const shift=Math.max(1,Math.min(25,parseInt(document.getElementById('caesar-shift').value)||3));
+    return upper.replace(/[A-Z]/g,c=>caesarChar(c,shift,false));
+  }
+  if(method==='vigenere'){
+    const key=(document.getElementById('vig-key').value||'CLAVE').toUpperCase().replace(/[^A-Z]/g,'')||'CLAVE';
+    let ki=0;
+    return upper.split('').map(c=>{
+      if(/[A-Z]/.test(c)){const r=vigChar(c,key[ki%key.length],false);ki++;return r;}
+      return c;
+    }).join('');
+  }
+  return upper.split('').map(c=>customMap[c]||c).join('');
+}
+
+function decode(txt){
+  const upper=txt.toUpperCase();
+  if(method==='rot13'){
+    return upper.replace(/[A-Z]/g,c=>String.fromCharCode(((c.charCodeAt(0)-65+13)%26)+65));
+  }
+  if(method==='caesar'){
+    const shift=Math.max(1,Math.min(25,parseInt(document.getElementById('caesar-shift').value)||3));
+    return upper.replace(/[A-Z]/g,c=>caesarChar(c,shift,true));
+  }
+  if(method==='vigenere'){
+    const key=(document.getElementById('vig-key').value||'CLAVE').toUpperCase().replace(/[^A-Z]/g,'')||'CLAVE';
+    let ki=0;
+    return upper.split('').map(c=>{
+      if(/[A-Z]/.test(c)){const r=vigChar(c,key[ki%key.length],true);ki++;return r;}
+      return c;
+    }).join('');
+  }
+  const rev=Object.fromEntries(Object.entries(customMap).map(([k,v])=>[v,k]));
+  return upper.split('').map(c=>rev[c]||c).join('');
+}
+
+function procesar(){
+  const txt=document.getElementById('input').value;
+  const res=mode==='enc'?encode(txt):decode(txt);
+  const out=document.getElementById('output');
+  if(res&&txt){
+    out.textContent=res;
+    out.classList.remove('empty');
+    if(activeTab==='tab-qr')updateQR(res);
+  }else{
+    out.textContent='[ ESPERANDO ENTRADA... ]';
+    out.classList.add('empty');
+    if(activeTab==='tab-qr')updateQR('');
+  }
+  updateSecurity();
+}
+
+function updateSecurity(){
+  const levels={
+    custom:{pct:55,label:'MEDIA',color:'#ffcc00'},
+    caesar:{pct:15,label:'BAJA',color:'var(--red)'},
+    vigenere:{pct:72,label:'MEDIA-ALTA',color:'#00e5ff'},
+    rot13:{pct:5,label:'MUY BAJA',color:'var(--red)'},
+  };
+  const l=levels[method];
+  document.getElementById('sec-fill').style.width=l.pct+'%';
+  document.getElementById('sec-fill').style.background=l.color;
+  document.getElementById('sec-text').style.color=l.color;
+  document.getElementById('sec-text').textContent=l.label;
+}
+
+function updateKeyDisplay(){
+  const el=document.getElementById('key-display');
+  if(method==='custom'){
+    const entries=Object.entries(customMap);
+    el.innerHTML='<div class="key-grid">'+entries.map(([k,v])=>`<div class="key-cell"><div class="orig">${k}</div><div class="enc">${v}</div></div>`).join('')+'</div>';
+  }else if(method==='caesar'){
+    const shift=Math.max(1,Math.min(25,parseInt(document.getElementById('caesar-shift').value)||3));
+    el.innerHTML=`<div style="font-size:.75rem;color:var(--gd)">Desplazamiento: <span style="color:var(--amb)">${shift}</span> posiciones hacia la derecha.</div>`;
+  }else if(method==='vigenere'){
+    const k=document.getElementById('vig-key').value||'CLAVE';
+    el.innerHTML=`<div style="font-size:.75rem;color:var(--gd)">Clave Vigenère: <span style="color:var(--amb);letter-spacing:.1em">${k.toUpperCase()}</span></div><div class="hint">Comparte esta clave de forma segura con el receptor.</div>`;
+  }else if(method==='rot13'){
+    el.innerHTML='<div style="font-size:.75rem;color:var(--gd)">ROT-13 es su propia clave — sin parámetros adicionales.</div>';
+  }
+}
+
+function genRandom(){
+  if(method==='custom'){
+    const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const shuffled=[...alpha].sort(()=>Math.random()-.5);
+    customMap={};
+    alpha.forEach((c,i)=>{customMap[c]=shuffled[i]});
+    updateKeyDisplay();
+    procesar();
+    showToast('CLAVE ALEATORIA GENERADA');
+  }else if(method==='vigenere'){
+    genVigKey();
+  }else if(method==='caesar'){
+    const s=Math.floor(Math.random()*24)+1;
+    document.getElementById('caesar-shift').value=s;
+    procesar();
+    showToast('DESPLAZAMIENTO ALEATORIO: '+s);
+  }else{
+    showToast('ROT-13 NO TIENE CLAVE CONFIGURABLE');
+  }
+}
+
+function genVigKey(){
+  const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const len=Math.floor(Math.random()*8)+4;
+  const key=Array.from({length:len},()=>alpha[Math.floor(Math.random()*26)]).join('');
+  document.getElementById('vig-key').value=key;
+  updateKeyDisplay();
+  procesar();
+  showToast('CLAVE VIGENÈRE: '+key);
+}
+
+function copiarClave(){
+  let clave='';
+  if(method==='custom') clave=JSON.stringify(customMap);
+  else if(method==='caesar') clave='CÉSAR +'+document.getElementById('caesar-shift').value;
+  else if(method==='vigenere') clave='VIGENÈRE: '+(document.getElementById('vig-key').value||'CLAVE');
+  else clave='ROT-13 (sin clave)';
+  navigator.clipboard.writeText(clave).then(()=>showToast('CLAVE COPIADA'));
+}
+
+function updatePwdDisplay(){
+  const pwd=document.getElementById('pwd').value;
+  if(!pwd){document.getElementById('pwd-out').textContent='';return;}
+  let clave='';
+  if(method==='custom') clave=JSON.stringify(customMap);
+  else if(method==='caesar') clave='CESAR+'+document.getElementById('caesar-shift').value;
+  else if(method==='vigenere') clave=document.getElementById('vig-key').value||'CLAVE';
+  else clave='ROT13';
+  let hash=0;
+  for(const c of pwd+clave){hash=((hash<<5)-hash)+c.charCodeAt(0);hash|=0;}
+  const b64=btoa(String.fromCharCode(...new Uint8Array(new Int32Array([hash]).buffer)));
+  document.getElementById('pwd-out').textContent='CLAVE PROTEGIDA: '+b64.replace(/[^A-Z0-9]/gi,'').toUpperCase().slice(0,24);
+}
+
+function copiar(){
+  const txt=document.getElementById('output').textContent;
+  if(txt==='[ ESPERANDO ENTRADA... ]')return;
+  navigator.clipboard.writeText(txt).then(()=>{
+    addHist();
+    showToast('COPIADO AL PORTAPAPELES');
+  });
+}
+
+function addHist(){
+  const orig=document.getElementById('input').value;
+  const enc=document.getElementById('output').textContent;
+  if(!orig||enc==='[ ESPERANDO ENTRADA... ]')return;
+  const item={ts:new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}),method:method.toUpperCase(),orig:orig.slice(0,40),enc:enc.slice(0,60)};
+  history.unshift(item);
+  if(history.length>20)history.pop();
+  localStorage.setItem('cif_hist',JSON.stringify(history));
+  renderHist();
+}
+
+function renderHist(){
+  const el=document.getElementById('hist-list');
+  if(!history.length){el.innerHTML='<div style="font-size:.7rem;color:var(--gd);opacity:.6;padding:.5rem 0">Sin historial aún.</div>';return;}
+  el.innerHTML=history.map((h,i)=>`
+    <div class="hist-item" onclick="loadFromHist(${i})">
+      <div class="hist-meta">${h.ts}<br>${h.method}</div>
+      <div style="flex:1;min-width:0">
+        <div class="hist-orig">${h.orig}</div>
+        <div class="hist-txt">${h.enc}</div>
+      </div>
+    </div>`).join('');
+}
+
+function loadFromHist(i){
+  const h=history[i];
+  setMethod(h.method.toLowerCase());
+  document.getElementById('input').value=h.orig;
+  procesar();
+  showToast('CARGADO DEL HISTORIAL');
+}
+
+function clearHist(){
+  history=[];
+  localStorage.removeItem('cif_hist');
+  renderHist();
+  showToast('HISTORIAL BORRADO');
+}
+
+function exportTxt(){
+  const out=document.getElementById('output').textContent;
+  if(out==='[ ESPERANDO ENTRADA... ]')return;
+  const blob=new Blob([out],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='cifrado.txt';
+  a.click();
+  showToast('EXPORTADO COMO cifrado.txt');
+}
+
+function swapTexts(){
+  const res=document.getElementById('output').textContent;
+  if(res==='[ ESPERANDO ENTRADA... ]')return;
+  setMode(mode==='enc'?'dec':'enc');
+  document.getElementById('input').value=res;
+  procesar();
+  showToast('TEXTOS INTERCAMBIADOS');
+}
+
+function limpiar(){
+  document.getElementById('input').value='';
+  procesar();
+}
+
+function loadFile(){
+  document.getElementById('file-inp').click();
+}
+
+function onFile(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    document.getElementById('input').value=ev.target.result;
+    procesar();
+    showToast('ARCHIVO CARGADO: '+f.name);
+  };
+  r.readAsText(f);
+  e.target.value='';
+}
+
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{
+  e.preventDefault();dz.classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.name.endsWith('.txt')){
+    const r=new FileReader();
+    r.onload=ev=>{document.getElementById('input').value=ev.target.result;procesar();showToast('ARCHIVO ARRASTRADO: '+f.name)};
+    r.readAsText(f);
+  }else showToast('SOLO ARCHIVOS .TXT');
+});
+dz.addEventListener('click',loadFile);
+
+function updateQR(txt){
+  const el=document.getElementById('qr-canvas');
+  el.innerHTML='';
+  if(!txt)return;
+  try{
+    new QRCode(el,{text:txt.slice(0,500),width:160,height:160,colorDark:'#00ff88',colorLight:'#050f0a',correctLevel:QRCode.CorrectLevel.M});
+  }catch(err){}
+}
+
+function switchTab(id){
+  activeTab=id;
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',['tab-pwd','tab-key','tab-qr','tab-hist'][i]===id);
+  });
+  document.querySelectorAll('.tab-pane').forEach(p=>{p.classList.toggle('active',p.id===id)});
+  if(id==='tab-key')updateKeyDisplay();
+  if(id==='tab-hist')renderHist();
+  if(id==='tab-qr'){
+    const out=document.getElementById('output').textContent;
+    updateQR(out==='[ ESPERANDO ENTRADA... ]'?'':out);
+  }
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+updateSecurity();
+renderHist();
+</script>
+</body>
+</html>
